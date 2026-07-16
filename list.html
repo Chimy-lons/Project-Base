@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student List</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:gray;
+            padding:30px;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+            background:antiquewhite;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 5px 15px rgba(0,0,0,.2);
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:20px;
+            color:#333;
+        }
+
+        .top-bar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:20px;
+        }
+
+        .search-box input{
+            padding:10px;
+            width:250px;
+            border:1px solid #ccc;
+            border-radius:5px;
+        }
+
+        .add-btn{
+            background:#0d6efd;
+            color:white;
+            border:none;
+            padding:10px 18px;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:15px;
+        }
+
+        .add-btn:hover{
+            background:#0b5ed7;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th{
+            background:#0d6efd;
+            color:white;
+            padding:12px;
+        }
+
+        td{
+            padding:12px;
+            text-align:center;
+            border-bottom:1px solid #ddd;
+        }
+
+        tr:nth-child(even){
+            background:#f8f8f8;
+        }
+
+        tr:hover{
+            background:gray;
+        }
+
+        .edit{
+            background:#198754;
+            color:white;
+            border:none;
+            padding:8px 12px;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        .delete{
+            background:#dc3545;
+            color:white;
+            border:none;
+            padding:8px 12px;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        .edit:hover{
+            background:#157347;
+        }
+
+        .delete:hover{
+            background:#bb2d3b;
+        }
+
+        .status-message{
+            display:none;
+            margin-bottom:15px;
+            padding:12px 16px;
+            border-radius:8px;
+            color:#155724;
+            background:#d4edda;
+            border:1px solid #c3e6cb;
+        }
+
+        @media(max-width:768px){
+            .top-bar{
+                flex-direction:column;
+                gap:15px;
+            }
+
+            .search-box input{
+                width:100%;
+            }
+
+            table{
+                font-size:14px;
+            }
+
+            th,td{
+                padding:8px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Student List</h1>
+
+    <div class="top-bar">
+
+        <div class="search-box">
+            <input type="text" placeholder="Search Student">
+        </div>
+     
+        <button class="add-btn">+ Add Student</button>
+     
+    </div>
+
+    <div id="status-message" class="status-message"></div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Matric No</th>
+                <th>Department</th>
+                <th>Level</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>1</td>
+                <td>Harrid B</td>
+                <td>CSC/22/001</td>
+                <td>Computer Science</td>
+                <td>300</td>
+                <td>john@example.com</td>
+                <td>
+                    <button class="edit">Edit</button>
+                    <button class="delete">Delete</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>John Bosco</td>
+                <td>CSC/22/002</td>
+                <td>Computer Science</td>
+                <td>300</td>
+                <td>jude@gmail.com</td>
+                <td>
+                    <button class="edit">Edit</button>
+                    <button class="delete">Delete</button>
+                </td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>Joshua Bright</td>
+                <td>CSC/22/003</td>
+                <td>Computer Science</td>
+                <td>300</td>
+                <td>michael@gmail.com</td>
+                <td>
+                    <button class="edit">Edit</button>
+                    <button class="delete">Delete</button>
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+    const statusMessage = document.getElementById('status-message');
+
+    function getStoredStudents() {
+        const saved = localStorage.getItem('students');
+        if (saved) {
+            try {
+                return JSON.parse(saved);
+            } catch (e) {
+                return [];
+            }
+        }
+
+        const defaults = [
+            { id: 1, name: 'Harrid B', matricNo: 'CSC/22/001', department: 'Computer Science', level: '300', email: 'john@example.com' },
+            { id: 2, name: 'John Bosco', matricNo: 'CSC/22/002', department: 'Computer Science', level: '300', email: 'jude@gmail.com' },
+            { id: 3, name: 'Joshua Bright', matricNo: 'CSC/22/003', department: 'Computer Science', level: '300', email: 'michael@gmail.com' }
+        ];
+
+        localStorage.setItem('students', JSON.stringify(defaults));
+        return defaults;
+    }
+
+    function saveStudents(students) {
+        localStorage.setItem('students', JSON.stringify(students));
+    }
+
+    function renderStudents(students) {
+        const tbody = document.querySelector('tbody');
+        tbody.innerHTML = '';
+
+        students.forEach(function (student, index) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.matricNo}</td>
+                <td>${student.department}</td>
+                <td>${student.level}</td>
+                <td>${student.email}</td>
+                <td>
+                    <button class="edit">Edit</button>
+                    <button class="delete">Delete</button>
+                </td>`;
+            tbody.appendChild(row);
+        });
+
+        document.querySelectorAll('.edit').forEach(function (button, index) {
+            button.addEventListener('click', function () {
+                const student = students[index];
+                const currentName = student.name;
+                const currentEmail = student.email;
+                const newName = prompt('Edit student name:', currentName);
+                if (newName !== null) {
+                    student.name = newName.trim() || currentName;
+                }
+                const newEmail = prompt('Edit student email:', currentEmail);
+                if (newEmail !== null) {
+                    student.email = newEmail.trim() || currentEmail;
+                }
+                saveStudents(students);
+                renderStudents(students);
+            });
+        });
+
+        document.querySelectorAll('.delete').forEach(function (button, index) {
+            button.addEventListener('click', function () {
+                if (confirm('Delete this student?')) {
+                    students.splice(index, 1);
+                    saveStudents(students);
+                    renderStudents(students);
+                }
+            });
+        });
+    }
+
+    const students = getStoredStudents();
+    renderStudents(students);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('added') === '1') {
+        statusMessage.textContent = 'Added successfully';
+        statusMessage.style.display = 'block';
+    }
+
+    document.querySelector('.add-btn').addEventListener('click', function () {
+        window.location.href = 'add_student.html';
+    });
+
+    const searchInput = document.querySelector('.search-box input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const term = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(function (row) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(term) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
